@@ -1,5 +1,5 @@
-import React from 'react';
-import { Copy, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { Copy, Check, Bot } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
@@ -8,64 +8,71 @@ import type { ChatMessage } from '@/types';
 interface MessageProps {
   message: ChatMessage;
   isStreaming?: boolean;
-  onCopy?: (content: string) => void;
 }
 
-export const Message: React.FC<MessageProps> = ({ message, isStreaming, onCopy }) => {
-  const [copied, setCopied] = React.useState(false);
+export const Message: React.FC<MessageProps> = ({ message, isStreaming }) => {
+  const [copied, setCopied] = useState(false);
+  const isUser = message.role === 'user';
 
-  const handleCopy = () => {
-    if (onCopy) {
-      onCopy(message.content);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.content);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
     }
   };
 
-  const isUser = message.role === 'user';
-
   return (
     <div
-      className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in ${
-        isStreaming ? 'animate-pulse-subtle' : ''
-      }`}
+      className={`group flex gap-3 ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}
     >
-      <div className={`message-bubble ${isUser ? 'message-user' : 'message-assistant'} relative`}>
+      {!isUser && (
+        <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-primary-500 via-cyan-500 to-emerald-500 flex items-center justify-center mt-1 shadow-md shadow-cyan-500/20">
+          <Bot className="w-4 h-4 text-white" />
+        </div>
+      )}
+
+      <div className={`message-bubble ${isUser ? 'message-user' : 'message-assistant'} relative max-w-[85%]`}>
         {!isUser && (
           <button
             onClick={handleCopy}
-            className="absolute top-2 right-2 p-1 rounded text-dark-400 dark:text-dark-500 hover:text-dark-600 dark:hover:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 transition-colors opacity-0 group-hover:opacity-100"
+            className="absolute -top-3 -right-3 p-1.5 rounded-lg bg-white dark:bg-dark-800 border border-dark-200 dark:border-dark-700 text-dark-400 hover:text-primary-500 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
             title="Copy"
           >
             {copied ? (
-              <Check className="w-4 h-4 text-emerald-500" />
+              <Check className="w-3.5 h-3.5 text-emerald-500" />
             ) : (
-              <Copy className="w-4 h-4" />
+              <Copy className="w-3.5 h-3.5" />
             )}
           </button>
         )}
 
         {isUser ? (
-          <p className="whitespace-pre-wrap">{message.content}</p>
+          <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{message.content}</p>
         ) : (
-          <div className="prose prose-sm dark:prose-invert max-w-none">
-            <ReactMarkdown
-              rehypePlugins={[rehypeHighlight]}
-              remarkPlugins={[remarkGfm]}
-            >
+          <div className="prose prose-sm max-w-none">
+            <ReactMarkdown rehypePlugins={[rehypeHighlight]} remarkPlugins={[remarkGfm]}>
               {message.content}
             </ReactMarkdown>
           </div>
         )}
 
         {isStreaming && !isUser && (
-          <div className="absolute bottom-1 right-2 flex items-center gap-1 text-xs text-dark-400">
-            <span className="w-1.5 h-1.5 bg-primary-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1.5 h-1.5 bg-primary-500 rounded-full animate-bounce" style={{ animationDelay: '100ms' }} />
-            <span className="w-1.5 h-1.5 bg-primary-500 rounded-full animate-bounce" style={{ animationDelay: '200ms' }} />
+          <div className="flex items-center gap-1.5 mt-3">
+            <span className="w-2 h-2 bg-cyan-400 rounded-full animate-typing-dot" style={{ animationDelay: '0ms' }} />
+            <span className="w-2 h-2 bg-gold-400 rounded-full animate-typing-dot" style={{ animationDelay: '150ms' }} />
+            <span className="w-2 h-2 bg-emerald-400 rounded-full animate-typing-dot" style={{ animationDelay: '300ms' }} />
           </div>
         )}
       </div>
+
+      {isUser && (
+        <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-gold-400 to-primary-500 flex items-center justify-center mt-1 shadow-md">
+          <span className="text-xs font-bold text-white">You</span>
+        </div>
+      )}
     </div>
   );
 };

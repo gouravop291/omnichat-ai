@@ -1,14 +1,15 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { Send, Mic, Paperclip, StopCircle, RotateCw, MoreVertical } from 'lucide-react';
+import { Send, Plus, StopCircle, RotateCw, X } from 'lucide-react';
 import { Message } from './Message';
 import { ModelSelector } from './ModelSelector';
+import { WelcomeScreen } from './WelcomeScreen';
 import { useChat } from '@/hooks/useChat';
 
 export const ChatArea: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [input, setInput] = useState('');
-  const [inputHeight, setInputHeight] = useState(44);
+  const [inputHeight, setInputHeight] = useState(56);
 
   const {
     messages,
@@ -19,6 +20,7 @@ export const ChatArea: React.FC = () => {
     stopGeneration,
     regenerateResponse,
     newConversation,
+    setError,
   } = useChat();
 
   const scrollToBottom = useCallback(() => {
@@ -55,120 +57,116 @@ export const ChatArea: React.FC = () => {
     const content = input.trim();
     if (!content || isStreaming) return;
     setInput('');
-    setInputHeight(44);
-    textareaRef.current?.style.setProperty('height', '44px');
+    setInputHeight(56);
+    if (textareaRef.current) textareaRef.current.style.height = '56px';
     await sendMessage(content);
   };
 
+  const selectPrompt = (prompt: string) => {
+    setInput(prompt);
+    setTimeout(() => {
+      textareaRef.current?.focus();
+      adjustTextareaHeight();
+    }, 0);
+  };
+
+  const hasMessages = messages.length > 0;
   const canRegenerate = currentConversation && currentConversation.messages.length >= 2;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0">
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-live="polite">
-        {messages.length === 0 && !currentConversation && (
-          <div className="h-full flex items-center justify-center">
-            <div className="text-center text-dark-500" onClick={newConversation}>
-              <p className="text-sm">Click "New Chat" to start</p>
-            </div>
+    <div className="relative z-10 flex-1 flex flex-col min-h-0">
+      {/* Messages area */}
+      <div className="flex-1 overflow-y-auto">
+        {!hasMessages ? (
+          <WelcomeScreen onSelectPrompt={selectPrompt} />
+        ) : (
+          <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
+            {messages.map((message, index) => (
+              <Message
+                key={`${message.role}-${index}`}
+                message={message}
+                isStreaming={
+                  isStreaming && index === messages.length - 1 && message.role === 'assistant'
+                }
+              />
+            ))}
+            <div ref={messagesEndRef} />
           </div>
         )}
-        {messages.map((message, index) => (
-          <Message
-            key={`${message.role}-${index}`}
-            message={message}
-            isStreaming={isStreaming && index === messages.length - 1 && message.role === 'assistant'}
-          />
-        ))}
-        <div ref={messagesEndRef} />
       </div>
 
-      {/* Error Banner */}
+      {/* Error banner */}
       {error && (
-        <div className="mx-4 mb-3 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 flex items-center justify-between animate-slide-down">
-          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-          <button
-            onClick={() => {
-              const { setError } = require('@/stores/chatStore').useChatStore.getState();
-              setError(null);
-            }}
-            className="text-red-500 hover:text-red-700"
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
+        <div className="max-w-3xl mx-auto w-[calc(100%-2rem)] mb-2 px-4">
+          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 flex items-center justify-between animate-slide-down">
+            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Input Area */}
-      <div className="border-t border-dark-200 dark:border-dark-700 p-4 bg-white/50 dark:bg-dark-950/50 backdrop-blur-sm">
-        <div className="flex items-end gap-3">
-          {/* Model Selector */}
-          <ModelSelector />
-
-          {/* Textarea */}
-          <div className="flex-1 relative">
+      {/* Input dock (ChatGPT style) */}
+      <div className="sticky bottom-0 border-t border-dark-200/50 dark:border-dark-700/40 bg-white/80 dark:bg-deep-950/80 backdrop-blur-xl p-3 sm:p-4">
+        <div className="max-w-3xl mx-auto">
+          <div className="gradient-border rounded-2xl bg-white/60 dark:bg-deep-900/50 p-3 sm:p-4">
             <textarea
               ref={textareaRef}
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               placeholder="Message OmniChat AI..."
-              className="w-full px-4 py-3 pr-12 rounded-xl border border-dark-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-dark-900 dark:text-dark-100 placeholder-dark-400 dark:placeholder-dark-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none transition-all"
+              className="w-full px-2 py-1 bg-transparent text-dark-900 dark:text-dark-100 placeholder-dark-400 dark:placeholder-dark-500 focus:outline-none resize-none text-[15px] leading-relaxed"
               rows={1}
               style={{ height: inputHeight }}
               disabled={isStreaming}
             />
-            <div className="absolute bottom-2 right-2 flex items-center gap-1">
-              <button
-                className="p-2 rounded-lg text-dark-400 hover:text-dark-600 dark:hover:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 transition-colors"
-                disabled
-                title="Attach file"
-              >
-                <Paperclip className="w-5 h-5" />
-              </button>
-              <button
-                className="p-2 rounded-lg text-dark-400 hover:text-dark-600 dark:hover:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 transition-colors"
-                disabled
-                title="Voice input"
-              >
-                <Mic className="w-5 h-5" />
-              </button>
+            <div className="flex items-center justify-between mt-2">
+              <ModelSelector />
+              <div className="flex items-center gap-2">
+                {hasMessages && !isStreaming && (
+                  <button
+                    onClick={newConversation}
+                    title="New chat"
+                    className="p-2 rounded-lg text-dark-400 hover:text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                  >
+                    <Plus className="w-5 h-5" />
+                  </button>
+                )}
+                {isStreaming ? (
+                  <button
+                    onClick={stopGeneration}
+                    className="p-2.5 rounded-xl bg-red-500/15 text-red-500 hover:bg-red-500/25 transition-colors"
+                    title="Stop"
+                  >
+                    <StopCircle className="w-5 h-5" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleSend}
+                    disabled={!input.trim()}
+                    className="p-2.5 rounded-xl bg-gradient-to-br from-primary-600 to-cyan-500 text-white disabled:opacity-30 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-primary-500/30 transition-all"
+                    title="Send"
+                  >
+                    <Send className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Send/Stop Button */}
-          {isStreaming ? (
-            <button
-              onClick={stopGeneration}
-              className="p-3 rounded-xl bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
-              title="Stop generation"
-            >
-              <StopCircle className="w-5 h-5" />
-            </button>
-          ) : (
-            <button
-              onClick={handleSend}
-              disabled={!input.trim()}
-              className="p-3 rounded-xl bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              title="Send message"
-            >
-              <Send className="w-5 h-5" />
-            </button>
+          {canRegenerate && !isStreaming && (
+            <div className="mt-2 flex items-center justify-end">
+              <button
+                onClick={regenerateResponse}
+                className="text-xs text-primary-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
+              >
+                <RotateCw className="w-3.5 h-3.5" /> Regenerate
+              </button>
+            </div>
           )}
         </div>
-
-        {/* Regenerate Hint */}
-        {canRegenerate && !isStreaming && (
-          <div className="mt-2 flex items-center justify-end">
-            <button
-              onClick={regenerateResponse}
-              className="text-xs text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
-            >
-              <RotateCw className="w-3.5 h-3.5" />
-              Regenerate response
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

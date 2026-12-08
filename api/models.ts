@@ -7,6 +7,15 @@ const FREE_LLM_API_KEY = process.env.FREE_LLM_API_KEY;
 let modelsCache: { data: any; timestamp: number } | null = null;
 const CACHE_TTL = 60 * 1000;
 
+// Fallback auto-routing models (always available)
+const AUTO_ROUTING_MODELS = [
+  { id: 'auto', object: 'model', created: Date.now(), owned_by: 'omniroute' },
+  { id: 'auto:smart', object: 'model', created: Date.now(), owned_by: 'omniroute' },
+  { id: 'auto:fast', object: 'model', created: Date.now(), owned_by: 'omniroute' },
+  { id: 'auto:cheap', object: 'model', created: Date.now(), owned_by: 'omniroute' },
+  { id: 'auto:reliable', object: 'model', created: Date.now(), owned_by: 'omniroute' },
+];
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: { message: 'Method not allowed' } });
@@ -34,11 +43,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: { message: 'Failed to fetch models' } }));
-      return res.status(response.status).json(error);
+      // Fallback to auto-routing models if upstream fails
+      return res.status(200).json({
+        object: 'list',
+        data: AUTO_ROUTING_MODELS,
+      });
     }
 
     const data = await response.json();
+
+    // If upstream returns empty models, use fallback
+    if (!data.data || data.data.length === 0) {
+      return res.status(200).json({
+        object: 'list',
+        data: AUTO_ROUTING_MODELS,
+      });
+    }
 
     // Cache the response
     modelsCache = { data, timestamp: now };
@@ -48,6 +68,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json(data);
   } catch (err) {
     console.error('Models API error:', err);
-    return res.status(500).json({ error: { message: 'Internal server error' } });
+    // Fallback to auto-routing models on any error
+    return res.status(200).json({
+      object: 'list',
+      data: AUTO_ROUTING_MODELS,
+    });
   }
 }

@@ -112,7 +112,7 @@ export const UsagePanel: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
               {freeTier.pools.map((pool) => (
                 <div
                   key={pool.poolKey}
-                  className="p-3 rounded-xl border border-dark-200 dark:border-dark-750 bg-dark-50 dark:bg-dark-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="p-3 rounded-xl border border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">

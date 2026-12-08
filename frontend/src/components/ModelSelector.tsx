@@ -58,7 +58,7 @@ export const ModelSelector: React.FC = () => {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-800 text-sm font-medium hover:bg-dark-50 dark:hover:bg-dark-750 transition-colors shadow-sm"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-800 text-sm font-medium hover:bg-dark-50 dark:hover:bg-dark-700 transition-colors shadow-sm"
       >
         <Cpu className="w-4 h-4 text-primary-500" />
         <span className="max-w-[140px] truncate">{selectedModel}</span>

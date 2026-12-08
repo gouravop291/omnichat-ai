@@ -1,114 +1,94 @@
 import React from 'react';
-import { Bot, Zap, Cpu, Shield, ArrowRight, Sparkles } from 'lucide-react';
+import { Bot, Zap, Cpu, Shield, Sparkles, Lightbulb, Code2, Globe } from 'lucide-react';
 
-const examplePrompts = [
+interface WelcomeProps {
+  onSelectPrompt: (prompt: string) => void;
+}
+
+const prompts = [
   {
-    title: 'Explain a Concept',
-    prompt: 'Explain quantum computing like I\'m 5 years old',
-    icon: Bot,
+    icon: Lightbulb,
+    label: 'Explain a concept',
+    prompt: 'Explain quantum computing in simple terms with a real-world analogy',
   },
   {
-    title: 'Code Assistant',
-    prompt: 'Write a React hook for debouncing input with TypeScript',
-    icon: Cpu,
+    icon: Code2,
+    label: 'Write code',
+    prompt: 'Write a React hook for debouncing user input, in TypeScript',
   },
   {
-    title: 'Creative Writing',
-    prompt: 'Write a short story about an AI that discovers emotions',
-    icon: Sparkles,
+    icon: Globe,
+    label: 'Brainstorm ideas',
+    prompt: 'Give me 10 creative product ideas for a one-person SaaS startup',
   },
   {
-    title: 'Analysis & Summarization',
-    prompt: 'Summarize the key differences between REST and GraphQL APIs',
     icon: Zap,
+    label: 'Analyze & summarize',
+    prompt: 'Summarize the key differences between REST and GraphQL APIs',
   },
 ];
 
-export const WelcomeScreen: React.FC<{ onNewChat: () => void }> = ({ onNewChat }) => {
+export const WelcomeScreen: React.FC<WelcomeProps> = ({ onSelectPrompt }) => {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
+    <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-10 overflow-y-auto">
       <div className="max-w-2xl w-full space-y-8 text-center">
-        {/* Logo & Title */}
-        <div className="space-y-3 animate-fade-in">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-purple-600 shadow-lg">
-            <Bot className="w-8 h-8 text-white" />
+        {/* Hero */}
+        <div className="space-y-4 animate-fade-in">
+          <div className="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-primary-500 via-cyan-500 to-emerald-500 animate-pulse-glow animate-rotate-slow flex items-center justify-center shadow-2xl">
+            <Bot className="w-10 h-10 text-white" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+            <h1 className="text-4xl sm:text-5xl font-bold gradient-text glow-text">
               OmniChat AI
             </h1>
-            <p className="text-lg text-dark-500 dark:text-dark-400 mt-2">
-              Your unified gateway to every AI model
+            <p className="text-lg text-dark-500 dark:text-dark-400 mt-3">
+              One gateway. Every model. What can I help you build?
             </p>
           </div>
         </div>
 
-        {/* Features */}
-        <div className="grid grid-cols-2 gap-4 text-left animate-slide-up" style={{ animationDelay: '100ms' }}>
+        {/* Feature chips */}
+        <div className="flex flex-wrap justify-center gap-3 animate-slide-up">
           {[
-            { icon: Zap, label: 'Auto-Routing', desc: 'Smart model selection' },
-            { icon: Shield, label: 'Privacy First', desc: 'Keys stay server-side' },
-            { icon: Cpu, label: '100+ Models', desc: 'Claude, GPT, Llama & more' },
-            { icon: Sparkles, label: 'Free Tier', desc: 'Generous daily limits' },
-          ].map(({ icon: Icon, label, desc }) => (
-            <div key={label} className="p-4 rounded-xl border border-dark-200 dark:border-dark-700 bg-white/50 dark:bg-dark-900/50">
-              <div className="flex items-center gap-3">
-                <Icon className="w-5 h-5 text-primary-500" />
-                <span className="font-semibold text-dark-900 dark:text-dark-100">{label}</span>
-              </div>
-              <p className="text-xs text-dark-500 dark:text-dark-400 mt-1">{desc}</p>
-            </div>
+            { icon: Zap, label: 'Auto-Routing' },
+            { icon: Cpu, label: '100+ Models' },
+            { icon: Shield, label: 'Private & Secure' },
+            { icon: Sparkles, label: 'Free Tier' },
+          ].map(({ icon: Icon, label }) => (
+            <span
+              key={label}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-white/60 dark:bg-deep-900/60 backdrop-blur border border-dark-200/50 dark:border-dark-700/40 text-dark-600 dark:text-dark-300 animate-float"
+            >
+              <Icon className="w-3.5 h-3.5 text-gold-400" />
+              {label}
+            </span>
           ))}
         </div>
 
-        {/* Example Prompts */}
-        <div className="space-y-4 animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <p className="text-sm font-medium text-dark-500 dark:text-dark-400">
-            Try asking:
-          </p>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {examplePrompts.map(({ title, prompt, icon: Icon }) => (
-              <button
-                key={title}
-                onClick={() => {
-                  // We'll need to handle this - for now just show the prompt
-                  console.log('Start with:', prompt);
-                }}
-                className="group p-4 rounded-xl border border-dark-200 dark:border-dark-700 bg-white/50 dark:bg-dark-900/50 hover:border-primary-300 dark:hover:border-primary-700 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all text-left"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-dark-900 dark:text-dark-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                      {title}
-                    </p>
-                    <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5 truncate">
-                      "{prompt}"
-                    </p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-dark-300 dark:text-dark-600 group-hover:text-primary-500 transition-colors flex-shrink-0" />
+        {/* Prompt cards */}
+        <div className="grid sm:grid-cols-2 gap-3">
+          {prompts.map(({ icon: Icon, label, prompt }, i) => (
+            <button
+              key={label}
+              onClick={() => onSelectPrompt(prompt)}
+              className="group card tilt-3d p-4 text-left hover:border-primary-300 dark:hover:border-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              style={{ animationDelay: `${i * 80}ms` }}
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-gradient-to-br from-gold-400/15 to-cyan-500/15 text-gold-400 dark:text-gold-300 group-hover:scale-110 transition-transform duration-300">
+                  <Icon className="w-4 h-4" />
                 </div>
-              </button>
-            ))}
-          </div>
+                <div>
+                  <p className="font-semibold text-sm text-dark-900 dark:text-dark-100">{label}</p>
+                  <p className="text-xs text-dark-500 dark:text-dark-400 mt-0.5 line-clamp-2">{prompt}</p>
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
 
-        {/* Start Chat Button */}
-        <button
-          onClick={onNewChat}
-          className="btn-primary w-full sm:w-auto px-8 py-3 text-base animate-slide-up"
-          style={{ animationDelay: '300ms' }}
-        >
-          <Sparkles className="w-4 h-4" />
-          Start New Chat
-        </button>
-
-        <p className="text-xs text-dark-400 dark:text-dark-500 animate-fade-in" style={{ animationDelay: '400ms' }}>
-          Powered by <a href="https://freellmapi.ai" target="_blank" rel="noopener noreferrer" className="text-primary-600 dark:text-primary-400 hover:underline font-medium">
-          FreeLLMAPI
-        </a> / OmniRoute
+        <p className="text-xs text-dark-400 dark:text-dark-500">
+          Powered by FreeLLMAPI / OmniRoute
         </p>
       </div>
     </div>
