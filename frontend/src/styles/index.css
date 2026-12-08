@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: 139 92 246;
+    --color-secondary: 14 165 233;
+  }
+
+  * {
+    @apply border-dark-200 dark:border-dark-700;
+  }
+
+  body {
+    @apply bg-white text-dark-900 dark:bg-dark-950 dark:text-dark-50;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    @apply bg-primary-500/30;
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-dark-300 dark:bg-dark-600 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-dark-400 dark:bg-dark-500;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 dark:bg-primary-500 dark:hover:bg-primary-600;
+  }
+
+  .btn-secondary {
+    @apply btn bg-dark-100 text-dark-900 hover:bg-dark-200 focus:ring-dark-500 dark:bg-dark-800 dark:text-dark-100 dark:hover:bg-dark-700;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent hover:bg-dark-100 dark:hover:bg-dark-800 focus:ring-dark-500;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+  }
+
+  .input {
+    @apply w-full px-4 py-3 rounded-lg border border-dark-300 dark:border-dark-600 bg-white dark:bg-dark-800 text-dark-900 dark:text-dark-100 placeholder-dark-400 dark:placeholder-dark-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-white dark:bg-dark-900 rounded-xl border border-dark-200 dark:border-dark-700 shadow-sm;
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-600 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-dark-900 dark:hover:text-dark-100 transition-colors font-medium;
+  }
+
+  .sidebar-link-active {
+    @apply bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300;
+  }
+
+  .message-bubble {
+    @apply max-w-[85%] px-4 py-3 rounded-2xl animate-fade-in;
+  }
+
+  .message-user {
+    @apply message-bubble bg-primary-600 text-white rounded-br-md;
+  }
+
+  .message-assistant {
+    @apply message-bubble bg-dark-100 dark:bg-dark-800 text-dark-900 dark:text-dark-100 rounded-bl-md;
+  }
+
+  .code-block {
+    @apply relative p-4 rounded-lg bg-dark-900 dark:bg-dark-950 overflow-x-auto font-mono text-sm;
+  }
+
+  .inline-code {
+    @apply px-1.5 py-0.5 rounded bg-dark-100 dark:bg-dark-800 font-mono text-sm text-primary-700 dark:text-primary-300;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: fadeIn 0.3s ease-out forwards;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Markdown prose styling */
+.prose {
+  @apply dark:text-dark-100;
+}
+
+.prose h1 { @apply text-2xl font-bold mt-6 mb-3; }
+.prose h2 { @apply text-xl font-semibold mt-5 mb-2; }
+.prose h3 { @apply text-lg font-medium mt-4 mb-2; }
+.prose p { @apply my-3 leading-relaxed; }
+.prose ul { @apply list-disc list-inside my-3 space-y-1; }
+.prose ol { @apply list-decimal list-inside my-3 space-y-1; }
+.prose li { @apply leading-relaxed; }
+.prose a { @apply text-primary-600 dark:text-primary-400 underline hover:text-primary-700 dark:hover:text-primary-300; }
+.prose blockquote { @apply border-l-4 border-primary-500 pl-4 italic my-3 text-dark-600 dark:text-dark-400; }
+.prose code { @apply inline-code; }
+.prose pre { @apply code-block my-3; }
+.prose pre code { @apply bg-transparent p-0 text-inherit; }
+.prose table { @apply w-full border-collapse my-3; }
+.prose th { @apply px-3 py-2 border border-dark-300 dark:border-dark-600 bg-dark-100 dark:bg-dark-800 font-semibold text-left; }
+.prose td { @apply px-3 py-2 border border-dark-300 dark:border-dark-600; }
+.prose hr { @apply my-6 border-dark-200 dark:border-dark-700; }
